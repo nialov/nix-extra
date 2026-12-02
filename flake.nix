@@ -4,6 +4,12 @@
   inputs = {
     # Rolling updates
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    jail-nix.url = "sourcehut:~alexdavid/jail.nix/7cd53acef3ad51b9c775be759f5643f8d3bcf6eb";
+    llm-agents-nix.url = "github:numtide/llm-agents.nix/557a17f7b72887c309f03487a8085bbf349127ba";
+    workmux-src = {
+      url = "github:raine/workmux/v0.1.285";
+      flake = false;
+    };
     git-hooks = {
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";

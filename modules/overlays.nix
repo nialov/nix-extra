@@ -5,6 +5,7 @@ let
   # localOverlay = import ./_overlays inputs;
   fullOverlay = lib.composeManyExtensions [
     self.overlays.localOverlay
+    self.overlays.jailed
     inputs.fractopo.overlays.packageOverlay
   ];
 in

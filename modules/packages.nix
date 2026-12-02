@@ -34,7 +34,16 @@
           jupytext-nb-edit
           template-check
           nvim-nixvim
-
+          ;
+        inherit (pkgs.jailed)
+          pi
+          pi-tmp
+          pi-network-isolation
+          pi-network-isolation-tmp
+          pi-team
+          pi-team-client
+          ;
+        inherit (pkgs)
           gdal
           fhs
           fhs-no-ld
