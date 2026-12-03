@@ -151,20 +151,14 @@
       ];
 
       nvim-nixvim =
-
-        let
-          nixvim' = inputs.nixvim.legacyPackages."${prev.stdenv.hostPlatform.system}";
-
-          # This function takes an attribute set of the form: {pkgs,
-          # extraSpecialArgs, module}. The only required argument is module, being
-          # a nixvim module. This gives access to the imports, options, config
-          # variables, and using functions like {config, ...}: { ... }.
-        in
-        nixvim'.makeNixvimWithModule {
-          module = ./_custom-packages/nvim-nixvim;
-          pkgs = prev;
+        (inputs.nixvim.lib.nixvim.evalNixvim {
+          system = prev.stdenv.hostPlatform.system;
+          modules = [
+            ./_custom-packages/nvim-nixvim
+            { nixpkgs.pkgs = prev; }
+          ];
           extraSpecialArgs = { inherit inputs; };
-        };
+        }).config.build.package;
 
       vimPlugins = prev.lib.recursiveUpdate prev.vimPlugins {
         blink-cmp-tmux = prev.vimUtils.buildVimPlugin {
