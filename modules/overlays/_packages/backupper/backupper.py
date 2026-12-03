@@ -6,7 +6,7 @@ Archiver and backup script.
 import subprocess
 import sys
 from pathlib import Path
-from typing import List
+from typing import Annotated
 
 import typer
 from rich.console import Console
@@ -27,7 +27,7 @@ EXCLUDES = [
 ]
 
 
-def parse_excludes(excludes: List[str]) -> List[str]:
+def parse_excludes(excludes: list[str]) -> list[str]:
     """
     Generate 7zip exclude options.
     """
@@ -86,9 +86,9 @@ def backup_project(project: Path, remote_path: Path, stdout):
 
 @APP.command()
 def main(
-    project_path: Path = typer.Argument(...),
-    remote_path: Path = typer.Option(...),
-    verbose: bool = typer.Option(False),
+    project_path: Annotated[Path, typer.Argument(...)],
+    remote_path: Annotated[Path, typer.Option(...)],
+    verbose: Annotated[bool, typer.Option()] = False,
 ):
     """
     Backup projects.

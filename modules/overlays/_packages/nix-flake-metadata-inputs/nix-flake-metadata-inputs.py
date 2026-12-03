@@ -21,7 +21,7 @@ def main(input_target: str):
     )
 
     input_target_output = run_cmd(
-        ["jq", '.locks.nodes."{}".locked'.format(input_target)],
+        ["jq", f'.locks.nodes."{input_target}".locked'],
         input=metadata_output.stdout,
     )
 

@@ -3,9 +3,9 @@
 Pretty printing completed tasks from taskwarrior.
 """
 
-import subprocess
 import os
-from typing import Any, Dict, List
+import subprocess
+from typing import Annotated, Any
 
 import json5
 import typer
@@ -20,21 +20,27 @@ APP = typer.Typer()
 
 @APP.command()
 def main(
-    task_executable: str = typer.Option(
-        os.environ.get("PRETTY_TASK_TASKWARRIOR_EXECUTABLE", "task")
-    ),
-    end_interval: str = typer.Option("48h"),
+    task_executable: Annotated[
+        str,
+        typer.Option(
+            default_factory=lambda: os.environ.get(
+                "PRETTY_TASK_TASKWARRIOR_EXECUTABLE", "task"
+            )
+        ),
+    ],
+    end_interval: Annotated[str, typer.Option()] = "48h",
     # column_config: str = typer.Option(
     #     "rc.report.completed.columns=project,description"
     # ),
     # column_label_config: str = typer.Option(
     #     "rc.report.completed.labels=Project,Description"
     # ),
-    optional_columns: List[str] = typer.Option([]),
+    optional_columns: Annotated[list[str] | None, typer.Option()] = None,
 ):
     """
     Export tasks in a pretty table.
     """
+    optional_columns = optional_columns or []
     today_config = f"end.after:now-{end_interval}our"
 
     exported_tasks_json = subprocess.check_output(
@@ -47,12 +53,12 @@ def main(
         ]
     ).decode("UTF-8")
 
-    exported_tasks_parsed_list: List[Dict[str, Any]] = json5.loads(exported_tasks_json)
+    exported_tasks_parsed_list: list[dict[str, Any]] = json5.loads(exported_tasks_json)
 
     if len(exported_tasks_parsed_list) == 0:
         return
 
-    exported_tasks_parsed_dict = dict()
+    exported_tasks_parsed_dict = {}
     for item in exported_tasks_parsed_list:
         for key, value in item.items():
             if key not in exported_tasks_parsed_dict:
@@ -84,6 +90,7 @@ def main(
         ["pandoc", "--from", "rst", "--to", "rst"],
         stdout=subprocess.PIPE,
         input=df_as_rst,
+        check=False,
         encoding="UTF-8",
     )
     formatted_result = process_result.stdout

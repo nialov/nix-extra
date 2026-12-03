@@ -7,7 +7,7 @@ app = marimo.App(width="medium")
 @app.cell
 def _():
     import sympy
-    from sympy import symbols, Eq, solve
+    from sympy import Eq, solve, symbols
 
     return sympy, symbols, Eq, solve
 
