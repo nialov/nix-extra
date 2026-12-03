@@ -114,7 +114,6 @@
               "1024"
               "--eval-workers"
               ''"$cores"''
-              "--no-link"
               "--no-nom"
               "--skip-cached"
               ''"$@"''
