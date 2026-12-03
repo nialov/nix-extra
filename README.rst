@@ -40,7 +40,7 @@ Historical package builds
 
 Build these command-line packages from revision
 ``58ea7724e302bb522cde25d0321dc291ff6527ea`` (2026-12-03), the revision before
-the nixpkgs 26.11 update. They are available under ``legacyPackages``:
+the nixpkgs 26.11 update.
 
 .. code:: bash
 
@@ -61,14 +61,12 @@ Build ``harper-cli`` from the same revision:
 
 The Python packages were last present in revision
 ``591a5d45ee0c6cf02afd0133a2bc29004431a1c9`` (2025-05-08), which uses Python
-3.12. Most evaluate with that version, but ``gkeepapi`` fails because nixpkgs no
-longer provides its ``enum34`` dependency.
+3.12.
 
 .. code:: bash
 
    REV=github:nialov/nix-extra/591a5d45ee0c6cf02afd0133a2bc29004431a1c9
    nix build "$REV#legacyPackages.x86_64-linux.python312Packages.gazpacho"
-   nix build "$REV#legacyPackages.x86_64-linux.python312Packages.gkeepapi"
    nix build "$REV#legacyPackages.x86_64-linux.python312Packages.kibitzr"
    nix build "$REV#legacyPackages.x86_64-linux.python312Packages.strif"
    nix build "$REV#legacyPackages.x86_64-linux.python312Packages.synonym-cli"
