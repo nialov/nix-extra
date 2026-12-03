@@ -2,14 +2,14 @@
   description = "My extra nixpkgs and nixos config";
 
   inputs = {
-    # Rolling updates
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
+    nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
     git-hooks = {
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     treefmt-nix = {
-      url = "github:numtide/treefmt-nix/e96d59dff5c0d7fddb9d113ba108f03c3ef99eca";
+      url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     doit-ext-src = {
@@ -20,21 +20,13 @@
       url = "github:nialov/mosaic";
       flake = false;
     };
-    tracerepo-src = {
-      url = "github:nialov/tracerepo";
-      flake = false;
-    };
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
     import-tree.url = "github:vic/import-tree";
-    lmix-flake-src = {
-      url = "github:kilzm/lmix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     nixvim = {
-      url = "github:nix-community/nixvim/nixos-26.05";
+      url = "github:nix-community/nixvim/nixos-26.11";
       inputs.flake-parts.follows = "flake-parts";
     };
     actions-nix = {
@@ -85,36 +77,12 @@
       url = "git+https://git.iws.uni-stuttgart.de/tools/frackit?ref=feature/geodataframes-parser";
       flake = false;
     };
-    dfnworks-src = {
-      url = "github:lanl/dfnworks/a76988603770e9f4ab2dfe54ad92ac50f3fcffac";
-      flake = false;
-    };
-    lagrit-src = {
-      url = "github:lanl/lagrit/48161bb7115abcdb30c58706b899f71398045024";
-      flake = false;
-    };
-    fehm-src = {
-      url = "github:lanl/fehm/5d8d8811bf283fcca0a8a2a1479f442d95371968";
-      flake = false;
-    };
-    pkg-fblaslapack-src = {
-      url = "git+https://bitbucket.org/petsc/pkg-fblaslapack.git";
-      flake = false;
-    };
-    hdf5-src = {
-      url = "github:HDFGroup/hdf5/hdf5-1_12_2";
-      flake = false;
-    };
     mplstereonet-src = {
-      url = "github:joferkington/mplstereonet";
+      url = "github:joferkington/mplstereonet/v0.6.3";
       flake = false;
     };
     pyvtk-src = {
       url = "github:pearu/pyvtk";
-      flake = false;
-    };
-    pandera-src = {
-      url = "github:unionai-oss/pandera/850dcf8e59632d54bc9a6df47b9ca08afa089a27";
       flake = false;
     };
     gkeepapi-src = {

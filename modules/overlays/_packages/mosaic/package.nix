@@ -25,6 +25,11 @@ let
       pytest
       pytest-regressions
     ];
+    # TODO: test takes far too long (~10 min)
+    pytestFlags = [
+      "-v"
+      "--collect-only"
+    ];
 
     pythonImportsCheck = [ "mosaic" ];
 

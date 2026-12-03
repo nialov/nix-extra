@@ -22,7 +22,7 @@
 }:
 
 buildPythonPackage (finalAttrs: {
-  pname = "subsurface";
+  pname = "subsurface-terra";
   version = "2026.2.6post1";
   pyproject = true;
   __structuredAttrs = true;

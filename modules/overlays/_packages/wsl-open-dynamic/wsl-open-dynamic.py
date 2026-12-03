@@ -7,7 +7,7 @@ import os
 import subprocess
 from pathlib import Path
 from textwrap import dedent
-from typing import List
+from typing import Annotated
 
 import typer
 
@@ -15,7 +15,7 @@ APP = typer.Typer()
 
 
 @APP.command()
-def main(args: List[str] = typer.Argument(...)):
+def main(args: Annotated[list[str], typer.Argument(...)]):
     """
     Main entrypoint.
     """

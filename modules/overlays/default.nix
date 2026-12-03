@@ -36,19 +36,7 @@
         python3ToWrap = prev.python313;
       };
 
-      petsc = import ./_custom-packages/petsc-override.nix { inherit inputs prev final; };
       fhs-no-ld = final.fhs.override { ldLibraryEnv = false; };
-
-      # Build with cmake
-      hdf5-full =
-        (prev.callPackage "${inputs.lmix-flake-src.outPath}/pkgs/hdf5" {
-          inherit (prev) stdenv;
-          mpiSupport = true;
-          mpi = prev.openmpi;
-          fortranSupport = true;
-          fortran = prev.gfortran;
-        }).overrideAttrs
-          (_: _: { src = inputs.hdf5-src; });
       bootstrapSecretsScript = prev.writers.writeFishBin "bootstrap-secrets" ./_custom-packages/bootstrap-secrets.fish;
       git-branch-clean = prev.writers.writeFishBin "git-branch-clean" (
         let
@@ -159,14 +147,6 @@
 
           {
 
-            pytest-cram =
-              # TODO: Error in pytest of the package (24.6.2024):
-              # ERROR . - TypeError: Can't instantiate abstract class CramItem with abstract ...
-              #        error: pytest-cram-0.2.2 not supported for interpreter python3.12
-              # Used by current pandera version,
-              python-prev.pytest-cram.overridePythonAttrs (_: {
-                doCheck = false;
-              });
             imageio =
               # TODO: 2 failing tests in imageio 2.37.2 check phase (2026-03-14):
               # Python 3.13 check failure; re-enable when nixpkgs updates or upstream fixes
@@ -218,7 +198,7 @@
       nvim-nixvim =
 
         let
-          nixvim' = inputs.nixvim.legacyPackages."${prev.system}";
+          nixvim' = inputs.nixvim.legacyPackages."${prev.stdenv.hostPlatform.system}";
 
           # This function takes an attribute set of the form: {pkgs,
           # extraSpecialArgs, module}. The only required argument is module, being
