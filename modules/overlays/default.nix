@@ -111,7 +111,7 @@
             buildCmd = lib.concatStringsSep " " [
               "nix-fast-build"
               "--eval-max-memory-size"
-              "512"
+              "1024"
               "--eval-workers"
               ''"$cores"''
               "--no-link"
