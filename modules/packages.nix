@@ -10,9 +10,6 @@
     {
       packages = {
         inherit (pkgs)
-          taskfzf
-          backupper
-          wiki-builder
           wsl-open-dynamic
           pretty-task
           bootstrapSecretsScript
@@ -21,13 +18,9 @@
           pre-commit-hook-ensure-sops
           git-branch-clean
           allas-cli-utils
-          grokker
-          poetry-with-c-tooling
-          # synonym-cli
           mosaic
           sync-git-tag-with-poetry
           resolve-version
-          poetry-run
           python311-with-c-tooling
           python312-with-c-tooling
           python313-with-c-tooling
@@ -39,7 +32,6 @@
           fhs
           fhs-no-ld
           nix-flake-remote-eval-and-build
-          flowmark
           ;
         inherit (pkgs.python3Packages)
           doit-ext
@@ -55,9 +47,6 @@
           gemgis
           gempy-plugins
           ;
-        # inherit (pkgs.gptEngineerPackages) gpt-engineer;
-        # inherit (pkgs.kibitzrPackages) kibitzr;
-        # inherit (pkgs.release2405Packages) frackit;
       };
       checks = lib.filterAttrs (
         name: _:
