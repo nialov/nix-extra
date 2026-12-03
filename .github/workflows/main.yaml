@@ -16,7 +16,7 @@ jobs:
         name: nialov
     - uses: cachix/install-nix-action@v31
     - name: Evaluate and build checks faster
-      run: nix run .#nix-fast-build-ci
+      run: GITHUB_STEP_SUMMARY=1 nix run .#nix-fast-build-ci
     timeout-minutes: 60
   nix-flake-check-no-build:
     runs-on: ubuntu-latest

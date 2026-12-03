@@ -32,7 +32,7 @@
         };
         nixFastBuildStep = {
           name = "Evaluate and build checks faster";
-          run = "nix run .#nix-fast-build-ci";
+          run = "GITHUB_STEP_SUMMARY=1 nix run .#nix-fast-build-ci";
         };
         generateAppTokenStep = {
           id = "app-token";
