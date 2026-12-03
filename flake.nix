@@ -41,40 +41,8 @@
       url = "github:sphinx-gallery/sphinx-gallery";
       flake = false;
     };
-    synonym-cli-src = {
-      url = "github:agmmnn/synonym-cli/722b209eb6b313fa1f0ffabf54fc6c515da1d81a";
-      flake = false;
-    };
-    gazpacho-src = {
-      url = "github:maxhumber/gazpacho/7cc94880d3c967c7fb4321eee22f3cfb83615484";
-      flake = false;
-    };
-    gazpacho-1-1-src = {
-      url = "github:maxhumber/gazpacho/fddedfde9a9d5345de12cc349c5c194517965c91";
-      flake = false;
-    };
-    tasklite-src = {
-      url = "github:ad-si/tasklite/1cdded1e915de8d9c2fbd7770f948f33c507d0ce";
-      flake = false;
-    };
-    taskfzf-src = {
-      url = "gitlab:doronbehar/taskwarrior-fzf";
-      flake = false;
-    };
-    kibitzr-src = {
-      url = "github:kibitzr/kibitzr/22ee1df54c790dab8a59f356d269713c26ca0545";
-      flake = false;
-    };
     allas-cli-utils-src = {
       url = "github:CSCfi/allas-cli-utils";
-      flake = false;
-    };
-    grokker-src = {
-      url = "github:stevegt/grokker/7e4259c3c21951e70dd7f12d6bf7ceda09af7a81";
-      flake = false;
-    };
-    frackit-src = {
-      url = "git+https://git.iws.uni-stuttgart.de/tools/frackit?ref=feature/geodataframes-parser";
       flake = false;
     };
     mplstereonet-src = {
@@ -83,10 +51,6 @@
     };
     pyvtk-src = {
       url = "github:pearu/pyvtk";
-      flake = false;
-    };
-    gkeepapi-src = {
-      url = "github:kiwiz/gkeepapi/3d91b57e44e38f964309113974cf01a190b26c39";
       flake = false;
     };
     powerlaw-src = {
@@ -112,10 +76,6 @@
     };
     filesender-src = {
       url = "github:filesender/filesender/filesender-2.57";
-      flake = false;
-    };
-    harper-src = {
-      url = "github:automattic/harper/v1.12.0";
       flake = false;
     };
     gempy-src = {

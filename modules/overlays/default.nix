@@ -81,16 +81,6 @@
         }
       );
 
-      poetry-run = prev.callPackage ./_custom-packages/poetry-run.nix {
-        pythons = lib.filter builtins.isAttrs [
-          (prev.python310 or null)
-          (prev.python311 or null)
-          (prev.python312 or null)
-          (prev.python313 or null)
-          (prev.python314 or null)
-        ];
-      };
-
       template-check = prev.writeShellApplication {
         name = "template-check";
         text = ''
@@ -160,40 +150,6 @@
           }
         )
       ];
-
-      haskellPackages = prev.haskellPackages.override {
-        overrides = self: super: {
-          easyplot = null;
-          huzzy = super.callPackage ./_packages/tasklite/huzzy.nix { inherit inputs; };
-          iso8601-duration = super.iso8601-duration.overrideAttrs (
-            _: _: {
-              meta.broken = false;
-              postPatch = ''
-                substituteInPlace iso8601-duration.cabal \
-                  --replace "attoparsec        >= 0.13.1 && < 0.14" "attoparsec" \
-                  --replace "base              >= 4.7    && < 4.12" "base" \
-                  --replace "bytestring        >= 0.10   && < 0.11" "bytestring" \
-                  --replace "time              >= 1.8    && < 1.9" "time"
-                substituteInPlace src/Data/Time/ISO8601/Interval.hs \
-                  --replace "scientific" "AP.scientific"
-              '';
-            }
-          );
-          simple-sql-parser = super.simple-sql-parser.overrideAttrs (
-            _: _: {
-              meta.broken = false;
-              postPatch = ''
-                substituteInPlace simple-sql-parser.cabal \
-                  --replace "tasty >= 1.1 && < 1.3" "tasty >= 1.1"
-              '';
-
-            }
-          );
-          tasklite-core = self.callPackage ./_packages/tasklite { inherit inputs; };
-
-        };
-      };
-      tasklite-core = final.haskell.lib.justStaticExecutables final.haskellPackages.tasklite-core;
 
       nvim-nixvim =
 
