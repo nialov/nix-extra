@@ -46,6 +46,7 @@
           gempy
           gemgis
           gempy-plugins
+          headroom-ai
           ;
       };
       checks = lib.filterAttrs (
