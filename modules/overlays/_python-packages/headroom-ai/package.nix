@@ -47,6 +47,7 @@ buildPythonPackage rec {
   env = {
     ORT_LIB_LOCATION = "${pkgs.onnxruntime.dev}/lib";
     ORT_PREFER_DYNAMIC_LINK = "1";
+    PYO3_USE_ABI3_FORWARD_COMPATIBILITY = "1";
   };
 
   nativeBuildInputs = [
@@ -56,7 +57,11 @@ buildPythonPackage rec {
     pythonRelaxDepsHook
   ];
 
-  buildInputs = [ pkgs.onnxruntime.dev ];
+  buildInputs = [
+    pkgs.onnxruntime.dev
+    pkgs.oniguruma
+    pkgs.sqlite
+  ];
 
   cargoDeps = rustPlatform.fetchCargoVendor {
     inherit pname version src;
