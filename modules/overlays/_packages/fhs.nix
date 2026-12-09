@@ -37,23 +37,33 @@ let
               ]
             );
         basePkgs = base.targetPkgs fhsPkgs;
-        extraPkgs = lib.attrValues {
-          inherit (fhsPkgs)
-            fish
-            cacert
-            gcc
-            pkg-config
-            wget
-            openmpi
-            mpich
-            cmake
-            gnumake
-            libffi
-            poetry
-            uv
-            micromamba
-            ;
-        };
+        extraPkgs =
+          lib.attrValues {
+            inherit (fhsPkgs)
+              fish
+              cacert
+              gcc
+              pkg-config
+              wget
+              openmpi
+              mpich
+              cmake
+              gnumake
+              libffi
+              poetry
+              uv
+              micromamba
+              pixi
+              ;
+          }
+          ++ [
+            fhsPkgs.libxcb
+            fhsPkgs.libxcb-util
+            fhsPkgs.libxcb-image
+            fhsPkgs.libxcb-keysyms
+            fhsPkgs.libxcb-render-util
+            fhsPkgs.libxcb-wm
+          ];
       in
       extraPkgs ++ pythons ++ basePkgs;
     extraOutputsToInstall = [ "dev" ];
