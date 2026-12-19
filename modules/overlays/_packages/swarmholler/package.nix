@@ -30,6 +30,16 @@ stdenv.mkDerivation {
   dontConfigure = true;
   dontBuild = true;
 
+  # zlib3.map_files attaches the catalog with a "?mode=ro&immutable=1" URI on
+  # a connection opened without uri=True, so the ATTACH looks for a file whose
+  # name contains the query string. Breaks `zlib3.py map` and its unit test.
+  # Fixed upstream by opening the connection with uri=True.
+  postPatch = ''
+    substituteInPlace zlib3.py --replace-fail \
+      'with closing(sqlite3.connect(work)) as db:' \
+      'with closing(sqlite3.connect(work, uri=True)) as db:'
+  '';
+
   # The program locates its sqlite indexes and downloads relative to its own
   # file (`Path(__file__).resolve().parent`), so the whole checkout has to stay
   # together in one writable directory. The package ships it read-only in
@@ -46,6 +56,18 @@ stdenv.mkDerivation {
     makeWrapper ${python}/bin/python3 $out/bin/swarmholler-python \
       --prefix PATH : ${lib.makeBinPath runtimePath}
     runHook postInstall
+  '';
+
+  doCheck = true;
+  # Only aria2c changes behaviour: the suite otherwise uses loopback fixtures.
+  nativeCheckInputs = [
+    aria2
+    xz
+  ];
+  checkPhase = ''
+    runHook preCheck
+    ${python}/bin/python3 -m unittest
+    runHook postCheck
   '';
 
   doInstallCheck = true;
