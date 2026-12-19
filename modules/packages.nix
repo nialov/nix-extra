@@ -18,6 +18,7 @@
           pre-commit-hook-ensure-sops
           git-branch-clean
           allas-cli-utils
+          swarmholler
           mosaic
           sync-git-tag-with-poetry
           resolve-version

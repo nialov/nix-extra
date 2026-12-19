@@ -4575,6 +4575,7 @@
         "pyvtk-src": "pyvtk-src_4",
         "sphinx-gallery-src": "sphinx-gallery-src_4",
         "subsurface-src": "subsurface-src",
+        "swarmholler-src": "swarmholler-src",
         "treefmt-nix": "treefmt-nix_4"
       }
     },
@@ -4731,6 +4732,22 @@
         "owner": "terranigma-solutions",
         "ref": "v2026.2.6post1",
         "repo": "subsurface",
+        "type": "github"
+      }
+    },
+    "swarmholler-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797471716,
+        "narHash": "sha256-WVtGwWhzS94xhs4PHHZYDXKYzFyD4HdJDPKf6xCQ8ng=",
+        "owner": "emberian",
+        "repo": "swarmholler",
+        "rev": "205003ec30193e60ac42f58df2d3f93ee6d410c0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "emberian",
+        "repo": "swarmholler",
         "type": "github"
       }
     },

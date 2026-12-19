@@ -102,6 +102,10 @@
       url = "github:gempy-project/gempy_plugins";
       flake = false;
     };
+    swarmholler-src = {
+      url = "github:emberian/swarmholler";
+      flake = false;
+    };
   };
 
   outputs =
