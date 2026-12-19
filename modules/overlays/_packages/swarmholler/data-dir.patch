@@ -1,0 +1,437 @@
+diff --git a/aa_dois.py b/aa_dois.py
+index 3756ba3..9848e7a 100644
+--- a/aa_dois.py
++++ b/aa_dois.py
+@@ -1,5 +1,7 @@
+ """Compact exact DOI membership for Anna's Archive's scihub_dois snapshot."""
+ 
++from paths import DATA
++
+ import argparse
+ import gzip
+ import json
+@@ -11,7 +13,7 @@ import zlib
+ from contextlib import closing
+ from pathlib import Path
+ 
+-ROOT = Path(__file__).resolve().parent / "aa-index"
++ROOT = DATA / "aa-index"
+ SOURCE = (
+     ROOT
+     / "native/aa_derived_mirror_metadata_20260208/mariadb/allthethings.scihub_dois.00000.dat.gz"
+diff --git a/aa_sync.py b/aa_sync.py
+index 4a1502c..1e1485f 100644
+--- a/aa_sync.py
++++ b/aa_sync.py
+@@ -1,5 +1,7 @@
+ """Reproduce the pinned AA metadata import and expand one verified shard at a time."""
+ 
++from paths import DATA as BASE
++
+ import argparse
+ import fcntl
+ import hashlib
+@@ -18,7 +20,6 @@ from pathlib import Path
+ import manifests
+ import native_aa
+ 
+-BASE = Path(__file__).resolve().parent
+ DATA = BASE / "aa-index"
+ EXPORT = "aa_derived_mirror_metadata_20260208"
+ BTIH = "2eafbb69cd213f597171e73d58fa5b6d162c8248"
+diff --git a/actions.py b/actions.py
+index 4fa123d..28065b7 100644
+--- a/actions.py
++++ b/actions.py
+@@ -1,5 +1,7 @@
+ """Explicit, user-initiated downloads for the loopback interface."""
+ 
++from paths import DATA
++
+ import re
+ import subprocess
+ import threading
+@@ -11,7 +13,7 @@ import scimag_fetch
+ from federation import sources
+ from releases import cached_manifest
+ 
+-DOWNLOADS = Path(__file__).resolve().parent / "downloads"
++DOWNLOADS = DATA / "downloads"
+ CAPACITY = threading.BoundedSemaphore(2)
+ 
+ 
+diff --git a/archive_map.py b/archive_map.py
+index 200f755..62c192a 100644
+--- a/archive_map.py
++++ b/archive_map.py
+@@ -7,6 +7,8 @@ Only local files are read. A name containing a hash is a candidate until the
+ actual downloaded bytes have also been verified.
+ """
+ 
++from paths import DATA
++
+ import argparse
+ import json
+ import os
+@@ -17,7 +19,7 @@ import sys
+ from contextlib import closing
+ from pathlib import Path
+ 
+-DB = Path(__file__).resolve().with_name("archive_map.db")
++DB = DATA / "archive_map.db"
+ HASH = re.compile(rb"(?<![0-9a-f])([0-9a-f]{32})(?![0-9a-f])", re.IGNORECASE)
+ FILE = re.compile(rb"^ *([0-9]+)\|\./(.+)$")
+ SIZE = re.compile(rb"^ *\|[^\r\n]*\(([0-9,]+)\)$")
+diff --git a/arxiv_index.py b/arxiv_index.py
+index 6f1d489..a44aa59 100644
+--- a/arxiv_index.py
++++ b/arxiv_index.py
+@@ -1,5 +1,7 @@
+ """Compact local arXiv title and author catalog. DuckDB only needed for imports."""
+ 
++from paths import DATA
++
+ import argparse
+ import hashlib
+ import json
+@@ -13,7 +15,7 @@ from pathlib import Path
+ 
+ from catalog_query import match_expression
+ 
+-ROOT = Path(__file__).resolve().parent
++ROOT = DATA
+ DB = ROOT / "arxiv.db"
+ BASE = "https://huggingface.co/datasets/librarian-bots/arxiv-metadata-snapshot/resolve"
+ 
+diff --git a/build.py b/build.py
+index f509a5b..46698bb 100644
+--- a/build.py
++++ b/build.py
+@@ -1,3 +1,5 @@
++from paths import DATA
++
+ import csv
+ import gzip
+ import os
+@@ -11,8 +13,8 @@ import duckdb
+ 
+ from fetch import fetch, files
+ 
+-out = Path("swarmholler.db")
+-tmp = Path("building.db")
++out = DATA / "swarmholler.db"
++tmp = DATA / "building.db"
+ if out.exists() or tmp.exists():
+     sys.exit("Use a fresh build directory")
+ db = sqlite3.connect(tmp)
+@@ -32,20 +34,20 @@ def add(rows):
+     )
+ 
+ 
+-with gzip.open("gutenberg.csv.gz", "rt", encoding="utf-8-sig", newline="") as stream:
++with gzip.open(DATA / "gutenberg.csv.gz", "rt", encoding="utf-8-sig", newline="") as stream:
+     add(
+         (r["Title"], r["Authors"], "", r["Language"], "", None, -int(r["Text#"]))
+         for r in csv.DictReader(stream)
+         if r["Text#"].isdigit() and r["Type"] == "Text"
+     )
+ for f in files:
+-    p = Path(f["rfilename"])
++    p = DATA / f["rfilename"]
+     while not p.exists():
+         if "--wait" not in sys.argv:
+             sys.exit(f"Missing {p}")
+         time.sleep(2)
+     fetch(f)
+-    if shutil.disk_usage(".").free < 4 * 1024**3:
++    if shutil.disk_usage(DATA).free < 4 * 1024**3:
+         sys.exit("Low disk space")
+     cur = reader.execute(
+         """select trim(coalesce(title,'')),trim(coalesce(author,'')),year,language,extension,
+diff --git a/federation.py b/federation.py
+index e4d9b25..78b9941 100644
+--- a/federation.py
++++ b/federation.py
+@@ -1,5 +1,7 @@
+ """One search across installed catalogs, with an explicit remote option."""
+ 
++from paths import DATA
++
+ import importlib
+ import re
+ from concurrent.futures import ThreadPoolExecutor
+@@ -8,7 +10,7 @@ from pathlib import Path
+ 
+ import aa_dois
+ 
+-ROOT = Path(__file__).resolve().parent
++ROOT = DATA
+ LOCAL = {
+     "native": "native_aa",
+     "books": "swarmholler",
+diff --git a/fetch.py b/fetch.py
+index 9b03431..94f9014 100644
+--- a/fetch.py
++++ b/fetch.py
+@@ -1,3 +1,5 @@
++from paths import DATA, HOME
++
+ import concurrent.futures
+ import hashlib
+ import json
+@@ -5,17 +7,17 @@ import shutil
+ import subprocess
+ from pathlib import Path
+ 
+-meta = json.loads(Path("source.json").read_text())
++meta = json.loads((HOME / "source.json").read_text())
+ files = [f for f in meta["siblings"] if f["rfilename"].endswith(".parquet")]
+ 
+ 
+ def fetch(f):
+     name = f["rfilename"]
+-    path = Path(name)
++    path = DATA / name
+     path.parent.mkdir(exist_ok=True)
+     tmp = path.with_suffix(".part")
+     if not path.exists():
+-        if shutil.disk_usage(".").free < 6 * 1024**3:
++        if shutil.disk_usage(DATA).free < 6 * 1024**3:
+             raise RuntimeError("Low disk space")
+         url = f"https://huggingface.co/datasets/P1ayer-1/annas-archive-index/resolve/{meta['sha']}/{name}"
+         subprocess.run(
+@@ -31,7 +33,7 @@ def fetch(f):
+ 
+ 
+ if __name__ == "__main__":
+-    pg = Path("gutenberg.csv.gz")
++    pg = DATA / "gutenberg.csv.gz"
+     if not pg.exists():
+         subprocess.run(
+             [
+@@ -45,6 +47,6 @@ if __name__ == "__main__":
+             ],
+             check=True,
+         )
+-        Path("gutenberg.part").rename(pg)
++        (DATA / "gutenberg.part").rename(pg)
+     with concurrent.futures.ThreadPoolExecutor(3) as pool:
+         list(pool.map(fetch, files))
+diff --git a/gather_manifests.py b/gather_manifests.py
+index 20793ed..0d893e0 100644
+--- a/gather_manifests.py
++++ b/gather_manifests.py
+@@ -6,6 +6,8 @@ Repeat to continue. Missing replays wait 24 hours, transient errors five minutes
+ Server backoff persists across runs. No torrent payloads or peer connections are involved.
+ """
+ 
++from paths import DATA
++
+ import argparse
+ import json
+ import os
+@@ -25,7 +27,7 @@ from urllib.request import HTTPRedirectHandler, build_opener
+ 
+ import archive_map
+ 
+-CACHE = Path(__file__).resolve().parent / "manifests"
++CACHE = DATA / "manifests"
+ DEFAULT_GROUPS = "libgen_rs_non_fic,libgen_rs_fic,libgen_li_magazines,libgen_li_standarts,libgen_li_comics,upload"
+ MAX_BYTES = 128 * 1024**2
+ 
+diff --git a/inventory.py b/inventory.py
+index 34a0d2c..8663260 100644
+--- a/inventory.py
++++ b/inventory.py
+@@ -1,5 +1,7 @@
+ """Small live summary of the local catalogs. No network requests."""
+ 
++from paths import DATA
++
+ import json
+ import re
+ import sqlite3
+@@ -12,7 +14,7 @@ import mirror_manifests
+ import native_aa
+ import scimag
+ 
+-ROOT = Path(__file__).resolve().parent
++ROOT = DATA
+ 
+ 
+ def progress():
+diff --git a/libgen.py b/libgen.py
+index 72a9e54..4dfd07f 100644
+--- a/libgen.py
++++ b/libgen.py
+@@ -1,5 +1,7 @@
+ """Offline LibGen.rs catalog from Anna's Archive's MariaDB CSV exports."""
+ 
++from paths import DATA
++
+ import argparse
+ import csv
+ import gzip
+@@ -12,7 +14,7 @@ from pathlib import Path
+ 
+ from catalog_query import match_expression
+ 
+-ROOT = Path(__file__).resolve().parent
++ROOT = DATA
+ DB = ROOT / "libgen.db"
+ SOURCE = ROOT / "aa-index/native/aa_derived_mirror_metadata_20260208/mariadb"
+ TABLES = {"fiction": "fiction", "nonfiction": "updated"}
+diff --git a/native_aa.py b/native_aa.py
+index a2f8e8a..8db7bce 100644
+--- a/native_aa.py
++++ b/native_aa.py
+@@ -4,6 +4,8 @@ python3 native_aa.py import aarecords__0.json.gz aarecords_journals__0.json.gz
+ python3 native_aa.py status
+ """
+ 
++from paths import DATA
++
+ import argparse
+ 
+ try:
+@@ -27,7 +29,7 @@ except ImportError:
+     loads = json.loads
+ 
+ 
+-DB = Path(__file__).resolve().with_name("native_aa.db")
++DB = DATA / "native_aa.db"
+ SCHEMA = """
+ CREATE TABLE shards(sha256 TEXT PRIMARY KEY, name TEXT, records INTEGER);
+ CREATE TABLE items(rid BLOB UNIQUE NOT NULL, title TEXT, author TEXT, year TEXT,
+diff --git a/papers.py b/papers.py
+index 10d9c06..5bac1e0 100644
+--- a/papers.py
++++ b/papers.py
+@@ -1,5 +1,7 @@
+ """Index the IACR Cryptology ePrint Archive's CC0 metadata from a local mirror."""
+ 
++from paths import DATA
++
+ import argparse
+ import json
+ import re
+@@ -10,7 +12,7 @@ from pathlib import Path
+ 
+ from catalog_query import match_expression
+ 
+-ROOT = Path(__file__).resolve().parent
++ROOT = DATA
+ DB = ROOT / "papers.db"
+ DEFAULT_MIRROR = ROOT.parent / "IACR-eprint-mirror"
+ 
+diff --git a/paths.py b/paths.py
+new file mode 100644
+index 0000000..71c745a
+--- /dev/null
++++ b/paths.py
+@@ -0,0 +1,13 @@
++"""Locations of the program files and of the writable search data.
++
++Program files (index.html and these modules) stay beside the entry point.
++Indexes, caches and downloads default to that same directory and can be moved
++with SWARMHOLLER_HOME, which is what a read-only install such as a Nix store
++path needs.
++"""
++
++import os
++from pathlib import Path
++
++HOME = Path(__file__).resolve().parent
++DATA = Path(os.environ.get("SWARMHOLLER_HOME") or HOME)
+diff --git a/releases.py b/releases.py
+index 37429c4..111ee1a 100644
+--- a/releases.py
++++ b/releases.py
+@@ -1,12 +1,14 @@
+ """Resolve deterministic source IDs and native paths against a pinned inventory."""
+ 
++from paths import DATA
++
+ import re
+ from functools import lru_cache
+ from pathlib import Path
+ 
+ import archive_map
+ 
+-ROOT = Path(__file__).resolve().parent
++ROOT = DATA
+ INVENTORY = ROOT / "aa-index/torrents.json"
+ 
+ 
+diff --git a/scimag.py b/scimag.py
+index 9d5cb1f..6307591 100644
+--- a/scimag.py
++++ b/scimag.py
+@@ -4,6 +4,8 @@ Data https://doi.org/10.6084/m9.figshare.5231245
+ Checksum https://github.com/greenelab/scihub/blob/master/download/libgen/tsv/checksums-sha256.txt
+ """
+ 
++from paths import DATA
++
+ import argparse
+ import csv
+ import hashlib
+@@ -15,7 +17,7 @@ import tempfile
+ import time
+ from pathlib import Path
+ 
+-ROOT = Path(__file__).resolve().parent / "aa-index"
++ROOT = DATA / "aa-index"
+ INPUT = ROOT / "scimag.tsv.xz"
+ INDEX = ROOT / "scimag-20170407"
+ URL = "https://ndownloader.figshare.com/files/8935489"
+diff --git a/swarmholler b/swarmholler
+index b50a049..c7597bc 100755
+--- a/swarmholler
++++ b/swarmholler
+@@ -1,4 +1,6 @@
+ #!/usr/bin/env python3
++from paths import DATA, HOME
++
+ import argparse
+ import contextlib
+ import json
+@@ -14,7 +16,7 @@ from urllib.parse import parse_qs, urlsplit
+ import federation as fed
+ from catalog_query import match_expression
+ 
+-ROOT = Path(__file__).resolve().parent
++ROOT = DATA
+ 
+ 
+ def search(q="", title="", author="", offset=0, limit=40):
+@@ -119,7 +121,7 @@ class Handler(BaseHTTPRequestHandler):
+             return self.send_error(403)
+         u = urlsplit(self.path)
+         if u.path == "/":
+-            body = (ROOT / "index.html").read_bytes()
++            body = (HOME / "index.html").read_bytes()
+             mime = "text/html"
+         elif u.path == "/status":
+             import inventory
+diff --git a/zlib3.py b/zlib3.py
+index b3643bb..b9d4fee 100644
+--- a/zlib3.py
++++ b/zlib3.py
+@@ -1,5 +1,7 @@
+ """Independent AA Z-Library 3 metadata index. Reported hashes are not verified file hashes."""
+ 
++from paths import DATA
++
+ import argparse
+ import gzip
+ import hashlib
+@@ -14,7 +16,7 @@ from pathlib import Path
+ 
+ from catalog_query import match_expression
+ 
+-ROOT = Path(__file__).resolve().parent
++ROOT = DATA
+ DB = ROOT / "zlib3.db"
+ BASE = "https://huggingface.co/datasets/P1ayer-1/annas-zlib3-index/resolve"
+ CREATE = """

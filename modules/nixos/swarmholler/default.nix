@@ -9,17 +9,6 @@
     }:
     let
       cfg = config.services.swarmholler;
-      # Upstream resolves every database, cache and download path relative to
-      # the directory the program lives in, so the read-only store copy is
-      # staged into the state directory before start.
-      stage = pkgs.writeShellScript "swarmholler-stage" ''
-        set -eu
-        dir=${lib.escapeShellArg cfg.dataDir}
-        install -m755 -t "$dir" ${cfg.package}/share/swarmholler/swarmholler
-        install -m644 -t "$dir" ${cfg.package}/share/swarmholler/*.py \
-          ${cfg.package}/share/swarmholler/*.html \
-          ${cfg.package}/share/swarmholler/*.json
-      '';
     in
     {
       options.services.swarmholler = {
@@ -43,6 +32,11 @@
             catalogs you import.
           '';
         };
+        verbose = lib.mkOption {
+          type = lib.types.bool;
+          default = false;
+          description = "Log every request to the journal.";
+        };
       };
 
       config = lib.mkIf cfg.enable {
@@ -54,21 +48,23 @@
 
         systemd.tmpfiles.rules = [
           "d ${cfg.dataDir} 0750 swarmholler swarmholler -"
-          "d ${cfg.dataDir}/downloads 0750 swarmholler swarmholler -"
         ];
+
+        # The server, the CLI and the index builders all resolve indexes and
+        # downloads through SWARMHOLLER_HOME.
+        environment.sessionVariables.SWARMHOLLER_HOME = cfg.dataDir;
+        environment.systemPackages = [ cfg.package ];
 
         systemd.services.swarmholler = {
           description = "Swarmholler book and paper search";
           wantedBy = [ "multi-user.target" ];
           wants = [ "network-online.target" ];
           after = [ "network-online.target" ];
-          path = cfg.package.passthru.runtimePath;
           serviceConfig = {
             User = "swarmholler";
             Group = "swarmholler";
-            WorkingDirectory = cfg.dataDir;
-            ExecStartPre = stage;
-            ExecStart = "${cfg.dataDir}/swarmholler --serve --port ${toString cfg.port}";
+            Environment = [ "SWARMHOLLER_HOME=${cfg.dataDir}" ];
+            ExecStart = "${cfg.package}/bin/swarmholler --serve --port ${toString cfg.port}${lib.optionalString cfg.verbose " --verbose"}";
             Restart = "on-failure";
             RestartSec = 5;
             ReadWritePaths = [ cfg.dataDir ];
@@ -78,15 +74,6 @@
             NoNewPrivileges = true;
           };
         };
-
-        # The store copy has no writable index next to it; the staged copy does.
-        environment.systemPackages = [
-          (pkgs.writeShellApplication {
-            name = "swarmholler";
-            runtimeInputs = cfg.package.passthru.runtimePath;
-            text = ''exec ${cfg.dataDir}/swarmholler "$@"'';
-          })
-        ];
       };
     };
 }
