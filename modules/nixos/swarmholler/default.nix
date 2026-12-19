@@ -50,20 +50,15 @@
           "d ${cfg.dataDir} 0750 swarmholler swarmholler -"
         ];
 
-        # The server, the CLI and the index builders all resolve indexes and
-        # downloads through SWARMHOLLER_HOME.
-        environment.sessionVariables.SWARMHOLLER_HOME = cfg.dataDir;
-        environment.systemPackages = [ cfg.package ];
-
         systemd.services.swarmholler = {
           description = "Swarmholler book and paper search";
           wantedBy = [ "multi-user.target" ];
           wants = [ "network-online.target" ];
           after = [ "network-online.target" ];
+          environment.SWARMHOLLER_HOME = cfg.dataDir;
           serviceConfig = {
             User = "swarmholler";
             Group = "swarmholler";
-            Environment = [ "SWARMHOLLER_HOME=${cfg.dataDir}" ];
             ExecStart = "${cfg.package}/bin/swarmholler --serve --port ${toString cfg.port}${lib.optionalString cfg.verbose " --verbose"}";
             Restart = "on-failure";
             RestartSec = 5;
@@ -74,6 +69,29 @@
             NoNewPrivileges = true;
           };
         };
+
+        # Like services.restic.backups: wrappers that export the service's
+        # environment, so the CLI and the index builders agree with the server
+        # without a host-wide variable.
+        environment.systemPackages =
+          map
+            (
+              name:
+              pkgs.writeShellScriptBin name ''
+                set -a
+                ${lib.pipe config.systemd.services.swarmholler.environment [
+                  (lib.filterAttrs (n: v: v != null && n != "PATH"))
+                  (lib.mapAttrs (_: v: "${v}"))
+                  lib.toShellVars
+                ]}
+                PATH=${config.systemd.services.swarmholler.environment.PATH}:$PATH
+                exec ${cfg.package}/bin/${name} "$@"
+              ''
+            )
+            [
+              "swarmholler"
+              "swarmholler-python"
+            ];
       };
     };
 }
