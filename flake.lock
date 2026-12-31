@@ -2626,6 +2626,27 @@
         "type": "github"
       }
     },
+    "microvm": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "spectrum": "spectrum"
+      },
+      "locked": {
+        "lastModified": 1798140963,
+        "narHash": "sha256-GwexaK7LLtI1jiKCI2K31xhmishSUhwZUXqPcvJS9ng=",
+        "owner": "microvm-nix",
+        "repo": "microvm.nix",
+        "rev": "2439516f8a0021296b2ffc10d5cd67f984263ae8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "microvm-nix",
+        "repo": "microvm.nix",
+        "type": "github"
+      }
+    },
     "mosaic-src": {
       "flake": false,
       "locked": {
@@ -4565,6 +4586,7 @@
         "gempy-viewer-src": "gempy-viewer-src",
         "git-hooks": "git-hooks_4",
         "import-tree": "import-tree",
+        "microvm": "microvm",
         "mosaic-src": "mosaic-src_4",
         "mplstereonet-src": "mplstereonet-src_4",
         "nixpkgs": "nixpkgs_12",
@@ -4603,6 +4625,22 @@
         "owner": "oxalica",
         "repo": "rust-overlay",
         "type": "github"
+      }
+    },
+    "spectrum": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1786032750,
+        "narHash": "sha256-+Ba/kIn5BjvV7PN8bWOo7RoqgTY/Yv2M7qeMf3wS2Ag=",
+        "ref": "refs/heads/main",
+        "rev": "77d2389874bb092b8dbf05ecc5b1030372e80e98",
+        "revCount": 1417,
+        "type": "git",
+        "url": "https://spectrum-os.org/git/spectrum"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://spectrum-os.org/git/spectrum"
       }
     },
     "sphinx-gallery-src": {
