@@ -4656,11 +4656,11 @@
     "sphinx-gallery-src_4": {
       "flake": false,
       "locked": {
-        "lastModified": 1797349555,
-        "narHash": "sha256-OcguH7o6FYqAyTLJaDNE2gsWOIFw+3D8jeo8bAgPxbM=",
+        "lastModified": 1798638941,
+        "narHash": "sha256-5nkUjgoxjbljq9JUpv2ebcIW1R0VC/lf/aN4AyvAahc=",
         "owner": "sphinx-gallery",
         "repo": "sphinx-gallery",
-        "rev": "9082d1ea6826e0d854d227ef311744a4d94ad95a",
+        "rev": "cebe235815baa971f2f8bab16cf3fab04d2bcdd6",
         "type": "github"
       },
       "original": {
