@@ -1629,11 +1629,11 @@
     "gempy-plugins-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1792837766,
-        "narHash": "sha256-wpXgjHWFwb9zLBKXL4sx7Qj0FGlbpYliSwRM7ZAejms=",
+        "lastModified": 1797759472,
+        "narHash": "sha256-ffYqGDBBLbl/LuQ6VRyj/UjexebcA1o5FHAZBt7igKQ=",
         "owner": "gempy-project",
         "repo": "gempy_plugins",
-        "rev": "e6cd119b42d8d5897fbca00efb4437ea2ee98655",
+        "rev": "b81e8ebcf717e79d33eaae89e033c5df6b5fb47c",
         "type": "github"
       },
       "original": {
