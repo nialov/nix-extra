@@ -231,11 +231,11 @@
     "allas-cli-utils-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1796646990,
-        "narHash": "sha256-MRneppJ+YLM1z5KGFwEnDS8aQ9BQb2hn32FnosXvs00=",
+        "lastModified": 1797601348,
+        "narHash": "sha256-iPzwEoK0d7YxCxWTmj2KmjqSf5QI2CpDojebLIsWcTk=",
         "owner": "CSCfi",
         "repo": "allas-cli-utils",
-        "rev": "01fa72d8cf339bfa75652a8e78ea19eabe58f197",
+        "rev": "57815cff855cf18da2efd14db6b6426d4cb97752",
         "type": "github"
       },
       "original": {
